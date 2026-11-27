@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Assignment Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #26354d;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+      color: #fff;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    /* Progress Bar */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.3s ease;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+    }
+
+    /* Assignment List */
+    .assignment-list {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .assignment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .assignment-card:hover {
+      border-color: #475569;
+    }
+
+    .assignment-card.completed {
+      opacity: 0.72;
+    }
+
+    .assignment-card.completed .assignment-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .assignment-main {
+      flex: 1 1 320px;
+    }
+
+    .assignment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-course {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .badge-high {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .badge-medium {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .badge-low {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .assignment-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .assignment-notes {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .assignment-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .due-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 0.4rem;
+    }
+
+    .due-overdue {
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 460px;
+      padding: 1.5rem;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Student Assignment Tracker</h1>
+        <p>Stay on top of coursework, deadlines, and priorities</p>
+      </div>
+      <button class="btn btn-primary" id="openModalBtn">+ Add Assignment</button>
+    </header>
+
+    <section class="stats-grid" aria-label="Assignment statistics">
+      <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" id="statProgress">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="statCompleted">0</div>
+      </div>
+    </section>
+
+    <section class="progress-card">
+      <div class="progress-header">
+        <span>Overall Completion</span>
+        <strong id="progressPercent">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filters">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search by title, course, or notes..."
+      />
+      <select id="courseFilter" aria-label="Filter by course">
+        <option value="all">All Courses</option>
+      </select>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="all">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+    </section>
+
+    <main class="assignment-list" id="assignmentList"></main>
+  </div>
+
+  <!-- Add Assignment Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">New Assignment</h2>
+      <form id="assignmentForm">
+        <div class="form-group">
+          <label for="titleInput">Title *</label>
+          <input type="text" id="titleInput" required placeholder="e.g., Operating Systems Lab 3" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="courseInput">Course *</label>
+            <input type="text" id="courseInput" required placeholder="e.g., CS 401" />
+          </div>
+          <div class="form-group">
+            <label for="dueDateInput">Due Date *</label>
+            <input type="date" id="dueDateInput" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="priorityInput">Priority</label>
+            <select id="priorityInput">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="statusInput">Status</label>
+            <select id="statusInput">
+              <option value="pending" selected>Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="notesInput">Notes</label>
+          <textarea id="notesInput" rows="3" placeholder="Optional details or submission link..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let allAssignments = [];
+
+    const listEl = document.getElementById("assignmentList");
+    const searchEl = document.getElementById("searchInput");
+    const courseFilterEl = document.getElementById("courseFilter");
+    const statusFilterEl = document.getElementById("statusFilter");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const formEl = document.getElementById("assignmentForm");
+
+    function formatDueLabel(isoDate, status) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(isoDate + "T00:00:00");
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+
+      if (status === "completed") return { text: `Due ${isoDate}`, overdue: false };
+      if (diffDays < 0) return { text: `Overdue by ${Math.abs(diffDays)}d (${isoDate})`, overdue: true };
+      if (diffDays === 0) return { text: "Due Today", overdue: true };
+      if (diffDays === 1) return { text: "Due Tomorrow", overdue: false };
+      return { text: `Due in ${diffDays}d (${isoDate})`, overdue: false };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateStats() {
+      const total = allAssignments.length;
+      const pending = allAssignments.filter((a) => a.status === "pending").length;
+      const progress = allAssignments.filter((a) => a.status === "in_progress").length;
+      const completed = allAssignments.filter((a) => a.status === "completed").length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPending").textContent = pending;
+      document.getElementById("statProgress").textContent = progress;
+      document.getElementById("statCompleted").textContent = completed;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function updateCourseOptions() {
+      const current = courseFilterEl.value;
+      const courses = [...new Set(allAssignments.map((a) => a.course))].sort();
+      courseFilterEl.innerHTML = `<option value="all">All Courses</option>` +
+        courses.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (courses.includes(current)) {
+        courseFilterEl.value = current;
+      }
+    }
+
+    function render() {
+      const query = searchEl.value.trim().toLowerCase();
+      const course = courseFilterEl.value;
+      const status = statusFilterEl.value;
+
+      const filtered = allAssignments
+        .filter((a) => (course === "all" ? true : a.course === course))
+        .filter((a) => (status === "all" ? true : a.status === status))
+        .filter((a) => {
+          if (!query) return true;
+          return (
+            a.title.toLowerCase().includes(query) ||
+            a.course.toLowerCase().includes(query) ||
+            (a.notes || "").toLowerCase().includes(query)
+          );
+        })
+        .sort((a, b) => a.due_date.localeCompare(b.due_date));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No assignments match your filters. Click "+ Add Assignment" to create one.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((a) => {
+          const due = formatDueLabel(a.due_date, a.status);
+          return `
+            <article class="assignment-card ${a.status === "completed" ? "completed" : ""}">
+              <div class="assignment-main">
+                <div class="assignment-meta">
+                  <span class="badge badge-course">${escapeHtml(a.course)}</span>
+                  <span class="badge badge-${escapeHtml(a.priority)}">${escapeHtml(a.priority.toUpperCase())}</span>
+                </div>
+                <div class="assignment-title">${escapeHtml(a.title)}</div>
+                ${a.notes ? `<div class="assignment-notes">${escapeHtml(a.notes)}</div>` : ""}
+              </div>
+              <div class="assignment-actions">
+                <span class="due-text ${due.overdue ? "due-overdue" : ""}">${escapeHtml(due.text)}</span>
+                <select aria-label="Change status" onchange="changeStatus(${a.id}, this.value)">
+                  <option value="pending" ${a.status === "pending" ? "selected" : ""}>Pending</option>
+                  <option value="in_progress" ${a.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                  <option value="completed" ${a.status === "completed" ? "selected" : ""}>Completed</option>
+                </select>
+                <button class="btn btn-danger" onclick="removeAssignment(${a.id})">Delete</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadAssignments() {
+      const res = await fetch("/api/assignments");
+      allAssignments = await res.json();
+      updateStats();
+      updateCourseOptions();
+      render();
+    }
+
+    async function changeStatus(id, status) {
+      const res = await fetch(`/api/assignments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        allAssignments = allAssignments.map((a) => (a.id === id ? updated : a));
+        updateStats();
+        render();
+      }
+    }
+
+    async function removeAssignment(id) {
+      const res = await fetch(`/api/assignments/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        allAssignments = allAssignments.filter((a) => a.id !== id);
+        updateStats();
+        updateCourseOptions();
+        render();
+      }
+    }
+
+    document.getElementById("openModalBtn").addEventListener("click", () => {
+      document.getElementById("dueDateInput").value = new Date().toISOString().split("T")[0];
+      modalBackdrop.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("titleInput").value.trim(),
+        course: document.getElementById("courseInput").value.trim(),
+        due_date: document.getElementById("dueDateInput").value,
+        priority: document.getElementById("priorityInput").value,
+        status: document.getElementById("statusInput").value,
+        notes: document.getElementById("notesInput").value.trim(),
+      };
+
+      const res = await fetch("/api/assignments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const created = await res.json();
+        allAssignments.push(created);
+        formEl.reset();
+        modalBackdrop.classList.remove("open");
+        updateStats();
+        updateCourseOptions();
+        render();
+      }
+    });
+
+    searchEl.addEventListener("input", render);
+    courseFilterEl.addEventListener("change", render);
+    statusFilterEl.addEventListener("change", render);
+
+    loadAssignments();
+  </script>
+</body>
+</html>
+
